@@ -1,0 +1,97 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Messaging App
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 10
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref MessagesTable
+  Api:
+    Cors:
+      AllowMethods: "'GET,POST,PATCH,OPTIONS'"
+      AllowHeaders: "'Content-Type,Authorization'"
+      AllowOrigin: "'*'"
+
+Resources:
+  # ── DynamoDB Table ──────────────────────────────────────
+  MessagesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: messaging-app-messages
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: messageId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: messageId-index
+          KeySchema:
+            - AttributeName: messageId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  # ── Lambda Functions ────────────────────────────────────
+  SendMessageFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: messaging-sendMessage
+      CodeUri: ../lambda/sendMessage/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MessagesTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /messages
+            Method: POST
+
+  GetUnreadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: messaging-getUnread
+      CodeUri: ../lambda/getUnread/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MessagesTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /messages/unread
+            Method: GET
+
+  MarkReadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: messaging-markRead
+      CodeUri: ../lambda/markRead/
+      Handler: index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref MessagesTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /messages/{id}
+            Method: PATCH
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint
+    Value: !Sub 'https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod'

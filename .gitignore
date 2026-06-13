@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+client/.next/
+client/out/
+client/.vercel
+
+# Build outputs
+.aws-sam/
+infra/.aws-sam/
+
+# Environment variables — NEVER commit these
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+client/.env.local
+client/.env*.local
+
+# AWS SAM config (contains your account-specific settings)
+infra/samconfig.toml
+
+# Lambda build artifacts
+lambda/**/node_modules/
+lambda/**/*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# TypeScript
+*.tsbuildinfo

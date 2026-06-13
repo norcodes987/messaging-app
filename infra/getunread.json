@@ -1,0 +1,4 @@
+{
+  "PK": { "S": "USER#bob" },
+  "SK": { "S": "UNREAD" }
+}
